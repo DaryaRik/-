@@ -14,9 +14,7 @@ header h1{font-size:36px;font-weight:800;color:#00E676;letter-spacing:-1px}
 header p{color:#aaa;font-size:16px;margin-top:8px}
 h2.sec{font-size:24px;font-weight:700;margin-bottom:20px}
 h2.sec span{color:#00E676}
-.manager-hint{background:#1a2a1a;border:1px dashed #00E676;border-radius:12px;padding:14px 18px;margin-bottom:24px;font-size:14px;color:#9fd8b0}
-.manager-hint strong{color:#00E676}
-.tariffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:24px}
+.tariffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:24px}
 .tariff-card{background:#1a1a1a;border:2px solid #2a2a2a;border-radius:16px;padding:22px;cursor:pointer;transition:all .3s;position:relative}
 .tariff-card:hover{transform:translateY(-4px);border-color:#00E676;box-shadow:0 8px 24px rgba(0,230,118,.15)}
 .tariff-card.active{border-color:#00E676;background:#142418}
@@ -85,7 +83,7 @@ h2.sec span{color:#00E676}
 .print-btn:hover{background:#00ff88}
 @media print{
   body{background:#fff;color:#000;padding:0}
-  .manager-hint,.tariffs,.quantity-block,.topics-block,.actions,.compare-btn,.compare-table-wrap,.presets,header p{display:none!important}
+  .tariffs,.quantity-block,.topics-block,.actions,.compare-btn,.compare-table-wrap,.presets,header p{display:none!important}
   header h1{color:#000}
   .summary{background:#fff;border:2px solid #000;color:#000}
   .summary h2,.summary-total{color:#000}
@@ -102,10 +100,6 @@ h2.sec span{color:#00E676}
     <h1>СТИЛЕТИКА</h1>
     <p>Собери свой курс по ИИ — выбери формат и темы</p>
   </header>
-
-  <div class="manager-hint">
-    <strong>Подсказка менеджеру:</strong> если клиент сомневается — покажите готовый набор (пресет) под его задачу, затем таблицу сравнения тарифов. Кнопка «Скачать PDF» сохраняет итог для клиента.
-  </div>
 
   <h2 class="sec">1. Выбери <span>формат</span></h2>
   <div class="tariffs" id="tariffs">
@@ -150,7 +144,6 @@ h2.sec span{color:#00E676}
       <tr><td>Доступ к базе (ГК)</td><td>3 мес</td><td>3 мес</td><td class="best">6 мес</td><td>6 мес</td></tr>
       <tr><td>Закрытый клуб</td><td>3 мес</td><td>3 мес</td><td class="best">6 мес</td><td>6 мес</td></tr>
       <tr><td>Срок прохождения</td><td>2–3 нед</td><td>1–1,5 мес</td><td class="best">2–2,5 мес</td><td>1 мес</td></tr>
-      <tr><td>Выгода</td><td>Быстрый старт</td><td>Оптимально</td><td class="best">Максимум цены за МК</td><td>Глубокое погружение</td></tr>
     </table>
   </div>
 
@@ -201,7 +194,7 @@ const topics={
 'Модуль 1. Запуск AI-специалиста':['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник'],
 'Модуль 2. Коммерческий AI-контент':['Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Создание карточек для маркетплейсов','Нейрофото на миллион'],
 'Модуль 3. AI-инструменты для бизнеса':['AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы'],
-'Модуль 4. Выход на рынок':['Упаковка продающего аккаунта специалиста. Первое портфолио. Первые заказы']
+'Модуль 4. Выход на рынок':['Упаковка продающего аккаунта специалиста. Первое портфолио. Первые заказы','Зачетное занятие']
 },
 2:{
 'Модуль 1. AI-дизайн для клиентов':['Генеративный ИИ для визуализации интерьеров','Постобработка и анимация ИИ-визуализаций','Помогаем ИИ: быстрые правки и монтаж','Презентации, которые закрывают сделки','Маскировка ИИ: почему хороший ИИ-дизайн может стоить дорого'],
@@ -210,6 +203,13 @@ const topics={
 'Модуль 4. AI-системы для бизнеса':['Бизнес-процессы для ИИ-специалиста','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Чат-боты: знакомство','Чат-боты: углубление','ИИ-аватары — создание цифровых аватаров и практика работы в HeyGen','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ'],
 'Модуль 5. Профессиональный рост':['Как не бояться первых заказов и спокойно проходить отказы, синдром самозванца','Как презентовать AI-услуги клиенту','Психология цвета в нейросетях','Хакатон по сбору портфолио','Хакатон по обновлению продающего аккаунта','Защита портфолио, профориентация']
 }};
+
+const allLessons=[];
+for(const sem of [1,2]){
+  for(const[mod,lessons]of Object.entries(topics[sem])){
+    lessons.forEach(l=>allLessons.push({id:`${sem}|||${mod}|||${l}`,name:l,sem,mod}));
+  }
+}
 
 const tariffs={
 1:{name:'Старт',price:8000,min:1,max:5,duration:'2-3 недели',gc:'3 месяца',club:'3 месяца',consult:'—'},
@@ -221,10 +221,10 @@ top:{name:'ТОП',price:150000,duration:'1 месяц',gc:'6 месяцев',cl
 const presets=[
 {name:'Старт с нуля',icon:'🚀',desc:'Первое знакомство с ИИ: база и настройки',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне']},
 {name:'Быстрое погружение',icon:'⚡',desc:'База + первые рабочие инструменты',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне','Нейрофото на миллион','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','ИИ ассистенты: ускоряем работу','Чат-боты: знакомство']},
-{name:'Аналитик / тех-специалист',icon:'📊',desc:'Таблицы, боты, автоматизация, аналитика — максимум технической части',lessons:['Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Золотые ниши: CEO и другие профессиональные инструменты для текстов','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Чат-боты: знакомство','Чат-боты: углубление','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как презентовать AI-услуги клиенту','Защита портфолио, профориентация']},
-{name:'Блогер / контент-мейкер',icon:'🎬',desc:'Визуал, видео, аватары и контент-завод',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Нейрофото на миллион','Процесс создания видео с ИИ','Звук с ИИ','ИИ-аватары: говорят за людей','Контент-план на автомате','Контент-завод: знакомство','Упаковка продающего аккаунта специалиста. Первое портфолио. Первые заказы']},
+{name:'Аналитик / тех-специалист',icon:'📊',desc:'Таблицы, боты, автоматизация, аналитика — максимум технической части',lessons:['Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Золотые ниши: CEO и другие профессиональные инструменты для текстов','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Чат-боты: знакомство','Чат-боты: углубление','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как презентовать AI-услуги клиенту','Защита портфолио, профориентация']},
+{name:'Блогер / контент-мейкер',icon:'🎬',desc:'Визуал, видео, аватары и контент-завод',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Нейрофото на миллион','Процесс создания видео с ИИ','Звук с ИИ','ИИ-аватары: говорят за людей','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Упаковка продающего аккаунта специалиста. Первое портфолио. Первые заказы']},
 {name:'Дизайнер / визуал',icon:'🎨',desc:'Коммерческий дизайн: интерьеры, карточки, презентации',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Создание карточек для маркетплейсов','Нейрофото на миллион','Генеративный ИИ для визуализации интерьеров','Постобработка и анимация ИИ-визуализаций','Презентации, которые закрывают сделки','Маскировка ИИ: почему хороший ИИ-дизайн может стоить дорого','Психология цвета в нейросетях','Хакатон по сбору портфолио']},
-{name:'Предпринимателю',icon:'💼',desc:'Автоматизация бизнеса и выход на заказы',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Чат-боты: знакомство','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как не бояться первых заказов и спокойно проходить отказы, синдром самозванца','Как презентовать AI-услуги клиенту']}
+{name:'Предпринимателю',icon:'💼',desc:'Автоматизация бизнеса и выход на заказы',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Чат-боты: знакомство','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как не бояться первых заказов и спокойно проходить отказы, синдром самозванца','Как презентовать AI-услуги клиенту']}
 ];
 
 let state={tariff:null,quantity:0,selected:[],currentSem:1};
@@ -243,19 +243,36 @@ function renderPresets(){
   });
 }
 
+function findLessonId(name){
+  const found=allLessons.find(l=>l.name===name);
+  return found?found.id:null;
+}
+
+function getLessonName(id){
+  const found=allLessons.find(l=>l.id===id);
+  return found?found.name:id;
+}
+
 function applyPreset(i){
   const p=presets[i],n=p.lessons.length;
   const t=n<=5?1:n<=10?2:3;
   selectTariff(t);
-  selectQuantity(n);
-  state.selected=[];
-  p.lessons.forEach(name=>{
-    const cb=document.querySelector(`input[data-lesson="${name}"]`);
-    if(cb){cb.checked=true;state.selected.push(cb.id);}
-  });
-  document.getElementById('selectedCount').textContent=state.selected.length;
-  updateTopicStates();updateSummary();
-  document.getElementById('summary').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{
+    selectQuantity(n);
+    state.selected=[];
+    p.lessons.forEach(name=>{
+      const lid=findLessonId(name);
+      if(lid){
+        state.selected.push(lid);
+        const cb=document.querySelector(`input[data-id="${lid}"]`);
+        if(cb)cb.checked=true;
+      }
+    });
+    document.getElementById('selectedCount').textContent=state.selected.length;
+    updateTopicStates();
+    updateSummary();
+    document.getElementById('summary').scrollIntoView({behavior:'smooth'});
+  },100);
 }
 
 function selectTariff(t){
@@ -291,9 +308,9 @@ function renderTopics(){
       if(sem!==state.currentSem)g.classList.add('hidden');
       const t=document.createElement('div');t.className='module-title';t.textContent=`${sem} сем · ${mod}`;g.appendChild(t);
       lessons.forEach(l=>{
-        const id=`${sem}-${mod}-${l}`;
+        const id=`${sem}|||${mod}|||${l}`;
         const item=document.createElement('div');item.className='topic-item';
-        item.innerHTML=`<input type="checkbox" id="${id}" data-lesson="${l}" ${state.selected.includes(id)?'checked':''}><label for="${id}">${l}</label>`;
+        item.innerHTML=`<input type="checkbox" data-id="${id}" id="cb-${id.replace(/[^a-zA-Z0-9]/g,'_')}" ${state.selected.includes(id)?'checked':''}><label for="cb-${id.replace(/[^a-zA-Z0-9]/g,'_')}">${l}</label>`;
         item.querySelector('input').onchange=e=>toggleTopic(id,e.target.checked);
         g.appendChild(item);
       });
@@ -337,8 +354,14 @@ function updateSummary(){
   document.getElementById('sumConsult').textContent=tr.consult;
   document.getElementById('sumTotal').textContent=total.toLocaleString('ru-RU')+' ₽';
   const blk=document.getElementById('selectedTopicsBlock'),list=document.getElementById('selectedTopicsList');
-  if(state.selected.length){blk.style.display='block';list.innerHTML='';state.selected.forEach(id=>{const li=document.createElement('li');li.textContent=id.split('-').slice(2).join('-');list.appendChild(li);});}
-  else blk.style.display='none';
+  if(state.selected.length){
+    blk.style.display='block';list.innerHTML='';
+    state.selected.forEach(id=>{
+      const li=document.createElement('li');
+      li.textContent=getLessonName(id);
+      list.appendChild(li);
+    });
+  }else blk.style.display='none';
 }
 
 function toggleCompare(){document.getElementById('compareWrap').classList.toggle('visible');}
