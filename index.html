@@ -10,8 +10,11 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Inter',sans-serif;background:#0d0d0d;color:#fff;line-height:1.6;padding:20px}
 .container{max-width:1200px;margin:0 auto}
-header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px}
-header h1{font-size:36px;font-weight:800;color:#00E676;letter-spacing:-1px}
+header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px;display:flex;align-items:center;justify-content:center;gap:20px}
+.logo-wrap{display:flex;align-items:center;gap:16px}
+.logo-icon{width:80px;height:80px;flex-shrink:0}
+.logo-text{font-size:32px;font-weight:800;color:#00E676;letter-spacing:-1px;text-align:left}
+.logo-sub{font-size:13px;color:#aaa;margin-top:2px;font-weight:400}
 header p{color:#aaa;font-size:16px;margin-top:8px}
 h2.sec{font-size:24px;font-weight:700;margin-bottom:20px}
 h2.sec span{color:#00E676}
@@ -94,14 +97,32 @@ h2.sec span{color:#00E676}
   .selected-topics li{color:#000}
   .selected-topics li::before{color:#000}
 }
-@media(max-width:768px){header h1{font-size:26px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
+@media(max-width:768px){.logo-text{font-size:24px}.logo-icon{width:60px;height:60px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>СТИЛЕТИКА</h1>
-    <p>Собери свой курс по ИИ — выбери формат и темы</p>
+    <div class="logo-wrap">
+      <svg class="logo-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Верхний горизонтальный прямоугольник -->
+        <rect x="40" y="10" width="50" height="20" fill="#00E676"/>
+        <!-- Средний вертикальный прямоугольник -->
+        <rect x="40" y="30" width="50" height="20" fill="#00E676"/>
+        <!-- Круг слева с "хвостиком" -->
+        <path d="M 25 35 A 12 12 0 1 1 20 50 L 30 40 Z" fill="#00E676"/>
+        <circle cx="25" cy="40" r="10" fill="#00E676"/>
+        <!-- Нижний большой квадрат -->
+        <rect x="40" y="50" width="50" height="40" fill="#00E676"/>
+        <!-- Круг справа внизу с "хвостиком" -->
+        <path d="M 75 65 A 12 12 0 1 1 80 85 L 70 75 Z" fill="#00E676"/>
+        <circle cx="75" cy="75" r="10" fill="#00E676"/>
+      </svg>
+      <div>
+        <div class="logo-text">СТИЛЕТИКА</div>
+        <div class="logo-sub">Школа веб-дизайна №1 в Казани</div>
+      </div>
+    </div>
   </header>
 
   <h2 class="sec">1. Выбери <span>формат</span></h2>
@@ -237,6 +258,7 @@ let state={tariff:null,quantity:0,selected:[],currentSem:1};
 
 function renderPresets(){
   const c=document.getElementById('presets');
+  if(!c){console.error('Контейнер пресетов не найден');return;}
   presets.forEach((p,i)=>{
     const n=p.lessons.length;
     const t=n<=5?'Старт':n<=10?'Продвижение':'Специалист';
@@ -247,6 +269,7 @@ function renderPresets(){
     card.onclick=()=>applyPreset(i);
     c.appendChild(card);
   });
+  console.log('Пресеты отрисованы:',presets.length);
 }
 
 function findLessonId(name){
@@ -403,7 +426,11 @@ function downloadPDF(){
   });
 }
 
-renderPresets();
+// Запуск при загрузке страницы
+window.addEventListener('DOMContentLoaded',()=>{
+  console.log('Страница загружена, отрисовываю пресеты...');
+  renderPresets();
+});
 </script>
 </body>
 </html>
