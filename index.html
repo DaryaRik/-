@@ -5,16 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Стилетика — Конструктор курса</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Inter',sans-serif;background:#0d0d0d;color:#fff;line-height:1.6;padding:20px}
 .container{max-width:1200px;margin:0 auto}
-header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px;display:flex;align-items:center;justify-content:center;gap:20px}
-.logo-wrap{display:flex;align-items:center;gap:16px}
-.logo-icon{width:80px;height:80px;flex-shrink:0}
-.logo-text{font-size:32px;font-weight:800;color:#00E676;letter-spacing:-1px;text-align:left}
-.logo-sub{font-size:13px;color:#aaa;margin-top:2px;font-weight:400}
+header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px}
+header h1{font-size:42px;font-weight:800;color:#00E676;letter-spacing:-1px}
 header p{color:#aaa;font-size:16px;margin-top:8px}
 h2.sec{font-size:24px;font-weight:700;margin-bottom:20px}
 h2.sec span{color:#00E676}
@@ -70,7 +67,6 @@ h2.sec span{color:#00E676}
 .warning.visible{display:block}
 .summary{background:linear-gradient(135deg,#1a1a1a 0%,#0d2818 100%);border:2px solid #00E676;border-radius:16px;padding:28px;margin-bottom:28px}
 .summary h2{font-size:22px;margin-bottom:18px;color:#00E676}
-.pdf-meta{font-size:12px;color:#aaa;margin-bottom:10px}
 .summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #2a2a2a;font-size:15px;gap:10px}
 .summary-row:last-child{border-bottom:none}
 .summary-row .label{color:#aaa;flex-shrink:0}
@@ -87,42 +83,14 @@ h2.sec span{color:#00E676}
 .print-btn{background:#00E676;color:#000;border-color:#00E676}
 .print-btn:hover{background:#00ff88}
 .print-btn:disabled{opacity:.6;cursor:not-allowed}
-@media print{
-  body{background:#fff;color:#000;padding:0}
-  .tariffs,.quantity-block,.topics-block,.actions,.compare-btn,.compare-table-wrap,.presets,header p{display:none!important}
-  header h1{color:#000}
-  .summary{background:#fff;border:2px solid #000;color:#000}
-  .summary h2,.summary-total{color:#000}
-  .summary-row .label{color:#444}
-  .selected-topics li{color:#000}
-  .selected-topics li::before{color:#000}
-}
-@media(max-width:768px){.logo-text{font-size:24px}.logo-icon{width:60px;height:60px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
+@media(max-width:768px){header h1{font-size:28px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div class="logo-wrap">
-      <svg class="logo-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <!-- Верхний горизонтальный прямоугольник -->
-        <rect x="40" y="10" width="50" height="20" fill="#00E676"/>
-        <!-- Средний вертикальный прямоугольник -->
-        <rect x="40" y="30" width="50" height="20" fill="#00E676"/>
-        <!-- Круг слева с "хвостиком" -->
-        <path d="M 25 35 A 12 12 0 1 1 20 50 L 30 40 Z" fill="#00E676"/>
-        <circle cx="25" cy="40" r="10" fill="#00E676"/>
-        <!-- Нижний большой квадрат -->
-        <rect x="40" y="50" width="50" height="40" fill="#00E676"/>
-        <!-- Круг справа внизу с "хвостиком" -->
-        <path d="M 75 65 A 12 12 0 1 1 80 85 L 70 75 Z" fill="#00E676"/>
-        <circle cx="75" cy="75" r="10" fill="#00E676"/>
-      </svg>
-      <div>
-        <div class="logo-text">СТИЛЕТИКА</div>
-        <div class="logo-sub">Школа веб-дизайна №1 в Казани</div>
-      </div>
-    </div>
+    <h1>СТИЛЕТИКА</h1>
+    <p>Собери свой курс по ИИ — выбери формат и темы</p>
   </header>
 
   <h2 class="sec">1. Выбери <span>формат</span></h2>
@@ -191,21 +159,18 @@ h2.sec span{color:#00E676}
     <div id="topicsContainer"></div>
   </div>
 
-  <div id="pdf-content">
-    <div class="summary" id="summary">
-      <h2>Твой курс</h2>
-      <div class="pdf-meta">Сформировано: <span id="pdf-date">—</span> · Стилетика · daryarik.github.io</div>
-      <div class="summary-row"><span class="label">Тариф:</span><span class="value" id="sumTariff">—</span></div>
-      <div class="summary-row"><span class="label">Количество МК:</span><span class="value" id="sumQty">—</span></div>
-      <div class="summary-row"><span class="label">Срок прохождения:</span><span class="value" id="sumDuration">—</span></div>
-      <div class="summary-row"><span class="label">Доступ к ГК:</span><span class="value" id="sumGC">—</span></div>
-      <div class="summary-row"><span class="label">Закрытый клуб:</span><span class="value" id="sumClub">—</span></div>
-      <div class="summary-row"><span class="label">Консультации:</span><span class="value" id="sumConsult">—</span></div>
-      <div class="summary-total" id="sumTotal">0 ₽</div>
-      <div class="selected-topics" id="selectedTopicsBlock" style="display:none">
-        <h3>Выбранные темы:</h3>
-        <ul id="selectedTopicsList"></ul>
-      </div>
+  <div class="summary" id="summary">
+    <h2>Твой курс</h2>
+    <div class="summary-row"><span class="label">Тариф:</span><span class="value" id="sumTariff">—</span></div>
+    <div class="summary-row"><span class="label">Количество МК:</span><span class="value" id="sumQty">—</span></div>
+    <div class="summary-row"><span class="label">Срок прохождения:</span><span class="value" id="sumDuration">—</span></div>
+    <div class="summary-row"><span class="label">Доступ к ГК:</span><span class="value" id="sumGC">—</span></div>
+    <div class="summary-row"><span class="label">Закрытый клуб:</span><span class="value" id="sumClub">—</span></div>
+    <div class="summary-row"><span class="label">Консультации:</span><span class="value" id="sumConsult">—</span></div>
+    <div class="summary-total" id="sumTotal">0 ₽</div>
+    <div class="selected-topics" id="selectedTopicsBlock" style="display:none">
+      <h3>Выбранные темы:</h3>
+      <ul id="selectedTopicsList"></ul>
     </div>
   </div>
 
@@ -251,7 +216,7 @@ const presets=[
 {name:'Аналитик / тех-специалист',icon:'📊',desc:'Таблицы, боты, автоматизация, аналитика — максимум технической части',lessons:['Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Золотые ниши: CEO и другие профессиональные инструменты для текстов','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Чат-боты: знакомство','Чат-боты: углубление','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как презентовать AI-услуги клиенту','Защита портфолио, профориентация']},
 {name:'Блогер / контент-мейкер',icon:'🎬',desc:'Визуал, видео, аватары и контент-завод',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Нейрофото на миллион','Процесс создания видео с ИИ','Звук с ИИ','ИИ-аватары: говорят за людей','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Упаковка продающего аккаунта специалиста. Первое портфолио. Первые заказы']},
 {name:'Дизайнер / визуал',icon:'🎨',desc:'Коммерческий дизайн: интерьеры, карточки, презентации',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Создание карточек для маркетплейсов','Нейрофото на миллион','Генеративный ИИ для визуализации интерьеров','Постобработка и анимация ИИ-визуализаций','Презентации, которые закрывают сделки','Маскировка ИИ: почему хороший ИИ-дизайн может стоить дорого','Психология цвета в нейросетях','Хакатон по сбору портфолио']},
-{name:'Предпринимателю',icon:'💼',desc:'Автоматизация бизнеса и выход на заказы',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Чат-боты: знакомство','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как не бояться первых заказов и спокойно проходить отказы, синдром самозванца','Как презентовать AI-услуги клиенту']}
+{name:'Предприниматель',icon:'💼',desc:'Автоматизация бизнеса и выход на заказы',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Чат-боты: знакомство','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как не бояться первых заказов и спокойно проходить отказы, синдром самозванца','Как презентовать AI-услуги клиенту']}
 ];
 
 let state={tariff:null,quantity:0,selected:[],currentSem:1};
@@ -371,7 +336,6 @@ function updateTopicStates(){
 
 function updateSummary(){
   const t=state.tariff;
-  document.getElementById('pdf-date').textContent=new Date().toLocaleDateString('ru-RU');
   if(!t){['sumTariff','sumQty','sumDuration','sumGC','sumClub','sumConsult'].forEach(id=>document.getElementById(id).textContent='—');document.getElementById('sumTotal').textContent='0 ₽';document.getElementById('selectedTopicsBlock').style.display='none';return;}
   const tr=tariffs[t];let total,qty;
   if(tr.fixed){qty='10 консультаций';total=tr.price;}
@@ -398,35 +362,144 @@ function toggleCompare(){document.getElementById('compareWrap').classList.toggle
 
 function resetAll(){state={tariff:null,quantity:0,selected:[],currentSem:1};document.querySelectorAll('.tariff-card').forEach(c=>c.classList.remove('active'));document.getElementById('quantityBlock').classList.remove('visible');document.getElementById('topicsBlock').classList.remove('visible');updateSummary();window.scrollTo({top:0,behavior:'smooth'});}
 
+// ===== НОВАЯ ФУНКЦИЯ СКАЧИВАНИЯ ЧЕРЕЗ jsPDF НАПРЯМУЮ =====
 function downloadPDF(){
-  const el=document.getElementById('pdf-content');
-  if(!el){alert('Ошибка: блок не найден');return;}
-  const tariff=state.tariff?tariffs[state.tariff].name:'custom';
-  const qty=state.quantity||0;
-  const fileName=`Стилетика_${tariff}_${qty}МК.pdf`;
-  const opt={
-    margin:[10,10,10,10],
-    filename:fileName,
-    image:{type:'jpeg',quality:0.98},
-    html2canvas:{scale:2,useCORS:true,backgroundColor:'#0d0d0d'},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-    pagebreak:{mode:['avoid-all','css','legacy']}
-  };
+  if(!state.tariff){alert('Сначала выбери тариф');return;}
+  
   const btn=document.getElementById('downloadBtn');
   const oldText=btn.textContent;
   btn.textContent='⏳ Формирую PDF...';
   btn.disabled=true;
-  html2pdf().set(opt).from(el).save().then(()=>{
-    btn.textContent=oldText;
-    btn.disabled=false;
-  }).catch(err=>{
-    alert('Ошибка при создании PDF: '+err.message);
-    btn.textContent=oldText;
-    btn.disabled=false;
+
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+  
+  const tariff=tariffs[state.tariff];
+  const qty=state.quantity||0;
+  const total=state.tariff==='top'?150000:qty*tariff.price;
+  const topicsList=state.selected.map(id=>getLessonName(id));
+  
+  // Настройки шрифта
+  doc.setFont('helvetica');
+  const pageW=doc.internal.pageSize.getWidth();
+  const margin=15;
+  const maxW=pageW-margin*2;
+  let y=20;
+
+  // Заголовок
+  doc.setFontSize(22);
+  doc.setTextColor(0,180,80);
+  doc.text('СТИЛЕТИКА',margin,y);
+  y+=8;
+  doc.setFontSize(10);
+  doc.setTextColor(100,100,100);
+  doc.text('Школа веб-дизайна №1 в Казани',margin,y);
+  y+=12;
+
+  // Разделитель
+  doc.setDrawColor(0,180,80);
+  doc.setLineWidth(0.5);
+  doc.line(margin,y,pageW-margin,y);
+  y+=10;
+
+  // Подзаголовок
+  doc.setFontSize(16);
+  doc.setTextColor(0,0,0);
+  doc.text('Твой курс',margin,y);
+  y+=4;
+
+  // Дата
+  doc.setFontSize(9);
+  doc.setTextColor(120,120,120);
+  doc.text('Сформировано: '+new Date().toLocaleDateString('ru-RU')+' · daryarik.github.io',margin,y);
+  y+=10;
+
+  // Таблица параметров
+  doc.setFontSize(11);
+  doc.setTextColor(80,80,80);
+  const rows=[
+    ['Тариф:',tariff.name],
+    ['Количество МК:',state.tariff==='top'?'10 консультаций':qty+' МК'],
+    ['Срок прохождения:',tariff.duration],
+    ['Доступ к ГК:',tariff.gc],
+    ['Закрытый клуб:',tariff.club],
+    ['Консультации:',tariff.consult]
+  ];
+  
+  rows.forEach(([label,value])=>{
+    doc.setTextColor(80,80,80);
+    doc.text(label,margin,y);
+    doc.setTextColor(0,0,0);
+    doc.setFont('helvetica','bold');
+    const valText=doc.splitTextToSize(value,maxW/2);
+    doc.text(valText,pageW-margin,y,'right');
+    doc.setFont('helvetica','normal');
+    y+=7;
   });
+
+  // Разделитель
+  y+=3;
+  doc.setDrawColor(0,180,80);
+  doc.line(margin,y,pageW-margin,y);
+  y+=10;
+
+  // Итоговая цена
+  doc.setFontSize(24);
+  doc.setTextColor(0,180,80);
+  doc.setFont('helvetica','bold');
+  doc.text(total.toLocaleString('ru-RU')+' ₽',pageW/2,y,{align:'center'});
+  doc.setFont('helvetica','normal');
+  y+=12;
+
+  // Разделитель
+  doc.setDrawColor(200,200,200);
+  doc.line(margin,y,pageW-margin,y);
+  y+=8;
+
+  // Список тем
+  if(topicsList.length>0){
+    doc.setFontSize(11);
+    doc.setTextColor(80,80,80);
+    doc.text('Выбранные темы:',margin,y);
+    y+=6;
+    doc.setFontSize(10);
+    doc.setTextColor(0,0,0);
+    topicsList.forEach((t,i)=>{
+      // Проверка конца страницы
+      if(y>275){
+        doc.addPage();
+        y=20;
+      }
+      doc.setTextColor(0,180,80);
+      doc.text('•',margin,y);
+      doc.setTextColor(0,0,0);
+      const lines=doc.splitTextToSize(t,maxW-5);
+      doc.text(lines,margin+5,y);
+      y+=lines.length*5+2;
+    });
+  }else{
+    doc.setFontSize(10);
+    doc.setTextColor(150,150,150);
+    doc.text('(темы не выбраны)',margin,y);
+  }
+
+  // Футер на последней странице
+  const pageCount=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pageCount;i++){
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.setTextColor(150,150,150);
+    doc.text('daryarik.github.io  ·  Страница '+i+' из '+pageCount,margin,287);
+  }
+
+  // Сохранение
+  const fileName=`Стилетика_${tariff.name}_${state.tariff==='top'?'ТОП':qty+'МК'}.pdf`;
+  doc.save(fileName);
+
+  btn.textContent=oldText;
+  btn.disabled=false;
 }
 
-// Запуск при загрузке страницы
 window.addEventListener('DOMContentLoaded',()=>{
   console.log('Страница загружена, отрисовываю пресеты...');
   renderPresets();
