@@ -10,11 +10,8 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Inter',sans-serif;background:#0d0d0d;color:#fff;line-height:1.6;padding:20px}
 .container{max-width:1200px;margin:0 auto}
-header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px;display:flex;align-items:center;justify-content:center;gap:20px}
-.logo-wrap{display:flex;align-items:center;gap:16px}
-.logo-icon{width:60px;height:60px;flex-shrink:0}
-.logo-text{font-size:32px;font-weight:800;color:#00E676;letter-spacing:-1px;text-align:left}
-.logo-sub{font-size:13px;color:#aaa;margin-top:2px;font-weight:400}
+header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px}
+header h1{font-size:36px;font-weight:800;color:#00E676;letter-spacing:-1px}
 header p{color:#aaa;font-size:16px;margin-top:8px}
 h2.sec{font-size:24px;font-weight:700;margin-bottom:20px}
 h2.sec span{color:#00E676}
@@ -97,22 +94,14 @@ h2.sec span{color:#00E676}
   .selected-topics li{color:#000}
   .selected-topics li::before{color:#000}
 }
-@media(max-width:768px){.logo-text{font-size:24px}.logo-icon{width:48px;height:48px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
+@media(max-width:768px){header h1{font-size:26px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <div class="logo-wrap">
-      <svg class="logo-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="50" cy="50" r="48" fill="none" stroke="#00E676" stroke-width="4"/>
-        <text x="50" y="68" font-family="Inter, sans-serif" font-size="52" font-weight="800" fill="#00E676" text-anchor="middle">С</text>
-      </svg>
-      <div>
-        <div class="logo-text">СТИЛЕТИКА</div>
-        <div class="logo-sub">Школа веб-дизайна №1 в Казани</div>
-      </div>
-    </div>
+    <h1>СТИЛЕТИКА</h1>
+    <p>Собери свой курс по ИИ — выбери формат и темы</p>
   </header>
 
   <h2 class="sec">1. Выбери <span>формат</span></h2>
@@ -408,4 +397,13 @@ function downloadPDF(){
     btn.textContent=oldText;
     btn.disabled=false;
   }).catch(err=>{
-    alert('Ошибка при создании PDF: '+err.message
+    alert('Ошибка при создании PDF: '+err.message);
+    btn.textContent=oldText;
+    btn.disabled=false;
+  });
+}
+
+renderPresets();
+</script>
+</body>
+</html>
