@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Стилетика — Конструктор курса</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#0d0d0d;color:#fff;line-height:1.6;padding:20px}
+.container{max-width:1200px;margin:0 auto}
+header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px}
+header h1{font-size:36px;font-weight:800;color:#00E676;letter-spacing:-1px}
+header p{color:#aaa;font-size:16px;margin-top:8px}
+h2.sec{font-size:24px;font-weight:700;margin-bottom:20px}
+h2.sec span{color:#00E676}
+.manager-hint{background:#1a2a1a;border:1px dashed #00E676;border-radius:12px;padding:14px 18px;margin-bottom:24px;font-size:14px;color:#9fd8b0}
+.manager-hint strong{color:#00E676}
+.tariffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:24px}
+.tariff-card{background:#1a1a1a;border:2px solid #2a2a2a;border-radius:16px;padding:22px;cursor:pointer;transition:all .3s;position:relative}
+.tariff-card:hover{transform:translateY(-4px);border-color:#00E676;box-shadow:0 8px 24px rgba(0,230,118,.15)}
+.tariff-card.active{border-color:#00E676;background:#142418}
+.tariff-card.top{background:linear-gradient(135deg,#1a1a1a 0%,#0d2818 100%);border-color:#00E676}
+.tariff-card.top::before{content:'★ ТОП';position:absolute;top:-10px;right:20px;background:#00E676;color:#000;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.tariff-name{font-size:20px;font-weight:700;margin-bottom:6px}
+.tariff-price{font-size:26px;font-weight:800;color:#00E676;margin-bottom:10px}
+.tariff-desc{color:#aaa;font-size:13px}
+.tariff-desc ul{list-style:none;margin-top:8px}
+.tariff-desc li{padding:3px 0 3px 20px;position:relative}
+.tariff-desc li::before{content:'✓';position:absolute;left:0;color:#00E676;font-weight:700}
+.compare-btn{display:inline-block;background:#2a2a2a;border:2px solid #3a3a3a;border-radius:12px;padding:12px 24px;color:#fff;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:all .3s;margin-bottom:24px}
+.compare-btn:hover{border-color:#00E676}
+.compare-table-wrap{display:none;background:#1a1a1a;border-radius:16px;padding:24px;margin-bottom:30px;overflow-x:auto}
+.compare-table-wrap.visible{display:block}
+.compare-table{width:100%;border-collapse:collapse;font-size:14px;min-width:600px}
+.compare-table th,.compare-table td{padding:12px 10px;text-align:left;border-bottom:1px solid #2a2a2a}
+.compare-table th{color:#00E676;font-weight:700;font-size:15px}
+.compare-table td:first-child{color:#aaa}
+.compare-table .best{color:#00E676;font-weight:700}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:30px}
+.preset-card{background:#1a1a1a;border:2px solid #2a2a2a;border-radius:16px;padding:20px;cursor:pointer;transition:all .3s}
+.preset-card:hover{border-color:#00E676;transform:translateY(-3px)}
+.preset-icon{font-size:28px;margin-bottom:8px}
+.preset-name{font-size:17px;font-weight:700;margin-bottom:6px}
+.preset-desc{font-size:13px;color:#aaa;margin-bottom:10px}
+.preset-meta{font-size:12px;color:#00E676;font-weight:600}
+.quantity-block,.topics-block{background:#1a1a1a;border-radius:16px;padding:28px;margin-bottom:28px;display:none}
+.quantity-block.visible,.topics-block.visible{display:block}
+.quantity-label{font-size:15px;color:#aaa;margin-bottom:14px}
+.quantity-buttons{display:flex;gap:10px;flex-wrap:wrap}
+.qty-btn{background:#2a2a2a;border:2px solid #3a3a3a;border-radius:10px;padding:12px 20px;color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;min-width:60px}
+.qty-btn:hover{border-color:#00E676}
+.qty-btn.active{background:#00E676;color:#000;border-color:#00E676}
+.semester-tabs{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.sem-tab{background:#2a2a2a;border:2px solid #3a3a3a;border-radius:10px;padding:10px 20px;color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.sem-tab.active{background:#00E676;color:#000;border-color:#00E676}
+.module-group{margin-bottom:18px}
+.module-group.hidden{display:none}
+.module-title{font-size:15px;font-weight:700;color:#00E676;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #2a2a2a}
+.topic-item{display:flex;align-items:flex-start;gap:12px;padding:9px 0;cursor:pointer;transition:opacity .2s}
+.topic-item:hover{opacity:.85}
+.topic-item input[type=checkbox]{width:20px;height:20px;accent-color:#00E676;cursor:pointer;flex-shrink:0;margin-top:2px}
+.topic-item label{cursor:pointer;font-size:14px;color:#ddd;line-height:1.4}
+.topic-item.disabled{opacity:.35;pointer-events:none}
+.counter{font-size:14px;color:#aaa;margin-bottom:14px}
+.counter strong{color:#00E676}
+.warning{background:#2a1a1a;border:1px solid #ff4444;border-radius:10px;padding:12px 16px;color:#ff6666;font-size:14px;margin-bottom:14px;display:none}
+.warning.visible{display:block}
+.summary{background:linear-gradient(135deg,#1a1a1a 0%,#0d2818 100%);border:2px solid #00E676;border-radius:16px;padding:28px;margin-bottom:28px}
+.summary h2{font-size:22px;margin-bottom:18px;color:#00E676}
+.summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #2a2a2a;font-size:15px;gap:10px}
+.summary-row:last-child{border-bottom:none}
+.summary-row .label{color:#aaa;flex-shrink:0}
+.summary-row .value{font-weight:600;text-align:right}
+.summary-total{font-size:36px;font-weight:800;color:#00E676;text-align:center;margin:20px 0}
+.selected-topics{margin-top:15px;padding-top:15px;border-top:1px solid #2a2a2a}
+.selected-topics h3{font-size:14px;color:#aaa;margin-bottom:10px;font-weight:500}
+.selected-topics ul{list-style:none}
+.selected-topics li{padding:5px 0 5px 20px;position:relative;font-size:14px;color:#ddd}
+.selected-topics li::before{content:'•';position:absolute;left:0;color:#00E676}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.reset-btn,.print-btn{flex:1;min-width:160px;background:#2a2a2a;color:#fff;border:2px solid #3a3a3a;border-radius:12px;padding:16px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:all .3s;text-align:center}
+.reset-btn:hover,.print-btn:hover{border-color:#00E676;background:#1a1a1a}
+.print-btn{background:#00E676;color:#000;border-color:#00E676}
+.print-btn:hover{background:#00ff88}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .manager-hint,.tariffs,.quantity-block,.topics-block,.actions,.compare-btn,.compare-table-wrap,.presets,header p{display:none!important}
+  header h1{color:#000}
+  .summary{background:#fff;border:2px solid #000;color:#000}
+  .summary h2,.summary-total{color:#000}
+  .summary-row .label{color:#444}
+  .selected-topics li{color:#000}
+  .selected-topics li::before{color:#000}
+}
+@media(max-width:768px){header h1{font-size:26px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>СТИЛЕТИКА</h1>
+    <p>Собери свой курс по ИИ — выбери формат и темы</p>
+  </header>
+
+  <div class="manager-hint">
+    <strong>Подсказка менеджеру:</strong> если клиент сомневается — покажите готовый набор (пресет) под его задачу, затем таблицу сравнения тарифов. Кнопка «Скачать PDF» сохраняет итог для клиента.
+  </div>
+
+  <h2 class="sec">1. Выбери <span>формат</span></h2>
+  <div class="tariffs" id="tariffs">
+    <div class="tariff-card" data-tariff="1" onclick="selectTariff(1)">
+      <div class="tariff-name">Старт</div>
+      <div class="tariff-price">до 40 000 ₽</div>
+      <div class="tariff-desc"><ul>
+        <li>До 5 мастер-классов</li><li>8 000 ₽ за МК</li><li>Срок: 2-3 недели</li><li>ГК + клуб: 3 мес</li>
+      </ul></div>
+    </div>
+    <div class="tariff-card" data-tariff="2" onclick="selectTariff(2)">
+      <div class="tariff-name">Продвижение</div>
+      <div class="tariff-price">36–60 000 ₽</div>
+      <div class="tariff-desc"><ul>
+        <li>6–10 мастер-классов</li><li>6 000 ₽ за МК</li><li>Срок: 1–1,5 мес</li><li>ГК + клуб: 3 мес</li>
+      </ul></div>
+    </div>
+    <div class="tariff-card" data-tariff="3" onclick="selectTariff(3)">
+      <div class="tariff-name">Специалист</div>
+      <div class="tariff-price">55–75 000 ₽</div>
+      <div class="tariff-desc"><ul>
+        <li>11–15 мастер-классов</li><li>5 000 ₽ за МК</li><li>Срок: 2–2,5 мес</li><li>ГК + клуб: 6 мес</li><li>+ 1 личная консультация</li>
+      </ul></div>
+    </div>
+    <div class="tariff-card top" data-tariff="top" onclick="selectTariff('top')">
+      <div class="tariff-name">ТОП</div>
+      <div class="tariff-price">150 000 ₽</div>
+      <div class="tariff-desc"><ul>
+        <li>10 личных консультаций</li><li>Срок: 1 месяц</li><li>ГК + клуб: 6 мес</li><li>Для продвинутых с проектом</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <button class="compare-btn" onclick="toggleCompare()">⚖️ Сравнить все тарифы</button>
+  <div class="compare-table-wrap" id="compareWrap">
+    <table class="compare-table">
+      <tr><th>Параметр</th><th>Старт</th><th>Продвижение</th><th class="best">Специалист</th><th>ТОП</th></tr>
+      <tr><td>Мастер-классы</td><td>до 5</td><td>6–10</td><td class="best">11–15</td><td>—</td></tr>
+      <tr><td>Цена за МК</td><td>8 000 ₽</td><td>6 000 ₽</td><td class="best">5 000 ₽</td><td>—</td></tr>
+      <tr><td>Итого</td><td>до 40 000 ₽</td><td>36–60 000 ₽</td><td class="best">55–75 000 ₽</td><td>150 000 ₽</td></tr>
+      <tr><td>Личные консультации</td><td>—</td><td>—</td><td class="best">1 вкл.</td><td>10 вкл.</td></tr>
+      <tr><td>Доступ к базе (ГК)</td><td>3 мес</td><td>3 мес</td><td class="best">6 мес</td><td>6 мес</td></tr>
+      <tr><td>Закрытый клуб</td><td>3 мес</td><td>3 мес</td><td class="best">6 мес</td><td>6 мес</td></tr>
+      <tr><td>Срок прохождения</td><td>2–3 нед</td><td>1–1,5 мес</td><td class="best">2–2,5 мес</td><td>1 мес</td></tr>
+      <tr><td>Выгода</td><td>Быстрый старт</td><td>Оптимально</td><td class="best">Максимум цены за МК</td><td>Глубокое погружение</td></tr>
+    </table>
+  </div>
+
+  <h2 class="sec">2. Готовые <span>наборы</span></h2>
+  <div class="presets" id="presets"></div>
+
+  <div class="quantity-block" id="quantityBlock">
+    <h2 class="sec">3. Сколько мастер-классов?</h2>
+    <div class="quantity-label" id="qtyLabel"></div>
+    <div class="quantity-buttons" id="qtyButtons"></div>
+  </div>
+
+  <div class="topics-block" id="topicsBlock">
+    <h2 class="sec">4. Выбери <span>темы</span></h2>
+    <div class="counter">Выбрано: <strong id="selectedCount">0</strong> из <strong id="maxCount">0</strong></div>
+    <div class="warning" id="warning">⚠ Превышен лимит тарифа. Убери лишнее или выбери тариф «Специалист».</div>
+    <div class="semester-tabs">
+      <button class="sem-tab active" onclick="showSemester(1)">1 семестр</button>
+      <button class="sem-tab" onclick="showSemester(2)">2 семестр</button>
+    </div>
+    <div id="topicsContainer"></div>
+  </div>
+
+  <div class="summary" id="summary">
+    <h2>Твой курс</h2>
+    <div class="summary-row"><span class="label">Тариф:</span><span class="value" id="sumTariff">—</span></div>
+    <div class="summary-row"><span class="label">Количество МК:</span><span class="value" id="sumQty">—</span></div>
+    <div class="summary-row"><span class="label">Срок прохождения:</span><span class="value" id="sumDuration">—</span></div>
+    <div class="summary-row"><span class="label">Доступ к ГК:</span><span class="value" id="sumGC">—</span></div>
+    <div class="summary-row"><span class="label">Закрытый клуб:</span><span class="value" id="sumClub">—</span></div>
+    <div class="summary-row"><span class="label">Консультации:</span><span class="value" id="sumConsult">—</span></div>
+    <div class="summary-total" id="sumTotal">0 ₽</div>
+    <div class="selected-topics" id="selectedTopicsBlock" style="display:none">
+      <h3>Выбранные темы:</h3>
+      <ul id="selectedTopicsList"></ul>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="reset-btn" onclick="resetAll()">↺ Начать заново</button>
+    <button class="print-btn" onclick="window.print()">📄 Скачать PDF</button>
+  </div>
+</div>
+
+<script>
+const topics={
+1:{
+'Модуль 1. Запуск AI-специалиста':['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник'],
+'Модуль 2. Коммерческий AI-контент':['Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Создание карточек для маркетплейсов','Нейрофото на миллион'],
+'Модуль 3. AI-инструменты для бизнеса':['AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы'],
+'Модуль 4. Выход на рынок':['Упаковка продающего аккаунта специалиста. Первое портфолио. Первые заказы']
+},
+2:{
+'Модуль 1. AI-дизайн для клиентов':['Генеративный ИИ для визуализации интерьеров','Постобработка и анимация ИИ-визуализаций','Помогаем ИИ: быстрые правки и монтаж','Презентации, которые закрывают сделки','Маскировка ИИ: почему хороший ИИ-дизайн может стоить дорого'],
+'Модуль 2. Клиентская работа':['Золотые ниши: CEO и другие профессиональные инструменты для текстов','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ'],
+'Модуль 3. AI-видео и аватары':['Процесс создания видео с ИИ','Звук с ИИ','ИИ-аватары: говорят за людей'],
+'Модуль 4. AI-системы для бизнеса':['Бизнес-процессы для ИИ-специалиста','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Контент-завод: углубление','Чат-боты: знакомство','Чат-боты: углубление','ИИ-аватары — создание цифровых аватаров и практика работы в HeyGen','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ'],
+'Модуль 5. Профессиональный рост':['Как не бояться первых заказов и спокойно проходить отказы, синдром самозванца','Как презентовать AI-услуги клиенту','Психология цвета в нейросетях','Хакатон по сбору портфолио','Хакатон по обновлению продающего аккаунта','Защита портфолио, профориентация']
+}};
+
+const tariffs={
+1:{name:'Старт',price:8000,min:1,max:5,duration:'2-3 недели',gc:'3 месяца',club:'3 месяца',consult:'—'},
+2:{name:'Продвижение',price:6000,min:6,max:10,duration:'1-1,5 месяца',gc:'3 месяца',club:'3 месяца',consult:'—'},
+3:{name:'Специалист',price:5000,min:11,max:15,duration:'2-2,5 месяца',gc:'6 месяцев',club:'6 месяцев',consult:'1 личная консультация'},
+top:{name:'ТОП',price:150000,duration:'1 месяц',gc:'6 месяцев',club:'6 месяцев',consult:'10 личных консультаций',fixed:true}
+};
+
+const presets=[
+{name:'Старт с нуля',icon:'🚀',desc:'Первое знакомство с ИИ: база и настройки',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне']},
+{name:'Быстрое погружение',icon:'⚡',desc:'База + первые рабочие инструменты',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне','Нейрофото на миллион','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','ИИ ассистенты: ускоряем работу','Чат-боты: знакомство']},
+{name:'Аналитик / тех-специалист',icon:'📊',desc:'Таблицы, боты, автоматизация, аналитика — максимум технической части',lessons:['Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Золотые ниши: CEO и другие профессиональные инструменты для текстов','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Контент-завод: знакомство','Чат-боты: знакомство','Чат-боты: углубление','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как презентовать AI-услуги клиенту','Защита портфолио, профориентация']},
+{name:'Блогер / контент-мейкер',icon:'🎬',desc:'Визуал, видео, аватары и контент-завод',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','Копирайтинг 2.0: Пишем тексты, которые продают','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Нейрофото на миллион','Процесс создания видео с ИИ','Звук с ИИ','ИИ-аватары: говорят за людей','Контент-план на автомате','Контент-завод: знакомство','Упаковка продающего аккаунта специалиста. Первое портфолио. Первые заказы']},
+{name:'Дизайнер / визуал',icon:'🎨',desc:'Коммерческий дизайн: интерьеры, карточки, презентации',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Визуальная магия: Первые шаги в AI-дизайне','Генерация логотипов и элементов фирменного стиля','Создание карточек для маркетплейсов','Нейрофото на миллион','Генеративный ИИ для визуализации интерьеров','Постобработка и анимация ИИ-визуализаций','Презентации, которые закрывают сделки','Маскировка ИИ: почему хороший ИИ-дизайн может стоить дорого','Психология цвета в нейросетях','Хакатон по сбору портфолио']},
+{name:'Предпринимателю',icon:'💼',desc:'Автоматизация бизнеса и выход на заказы',lessons:['Введение в нейросети с нуля','Цифровая лаборатория: Настройка боевой станции','Текстовые нейросети: Твой первый AI-сотрудник','AI-комплекс для малого бизнеса','Бизнес-аналитика: Данные говорят — ИИ переводит','Создание лендинга. Основы','Бриф с заказчиком и ТЗ','Основы маркетинга для работы с ИИ','ИИ ассистенты: ускоряем работу','Контент-план на автомате','Чат-боты: знакомство','Автоматизация аналитики — работа с Google Таблицами и Excel с помощью ИИ','Как не бояться первых заказов и спокойно проходить отказы, синдром самозванца','Как презентовать AI-услуги клиенту']}
+];
+
+let state={tariff:null,quantity:0,selected:[],currentSem:1};
+
+function renderPresets(){
+  const c=document.getElementById('presets');
+  presets.forEach((p,i)=>{
+    const n=p.lessons.length;
+    const t=n<=5?'Старт':n<=10?'Продвижение':'Специалист';
+    const price=n<=5?n*8000:n<=10?n*6000:n*5000;
+    const card=document.createElement('div');
+    card.className='preset-card';
+    card.innerHTML=`<div class="preset-icon">${p.icon}</div><div class="preset-name">${p.name}</div><div class="preset-desc">${p.desc}</div><div class="preset-meta">${n} МК · тариф «${t}» · ${price.toLocaleString('ru-RU')} ₽</div>`;
+    card.onclick=()=>applyPreset(i);
+    c.appendChild(card);
+  });
+}
+
+function applyPreset(i){
+  const p=presets[i],n=p.lessons.length;
+  const t=n<=5?1:n<=10?2:3;
+  selectTariff(t);
+  selectQuantity(n);
+  state.selected=[];
+  p.lessons.forEach(name=>{
+    const cb=document.querySelector(`input[data-lesson="${name}"]`);
+    if(cb){cb.checked=true;state.selected.push(cb.id);}
+  });
+  document.getElementById('selectedCount').textContent=state.selected.length;
+  updateTopicStates();updateSummary();
+  document.getElementById('summary').scrollIntoView({behavior:'smooth'});
+}
+
+function selectTariff(t){
+  state.tariff=t;state.quantity=0;state.selected=[];
+  document.querySelectorAll('.tariff-card').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`[data-tariff="${t}"]`).classList.add('active');
+  const tr=tariffs[t];
+  if(tr.fixed){state.quantity=10;document.getElementById('quantityBlock').classList.remove('visible');document.getElementById('topicsBlock').classList.remove('visible');}
+  else{renderQuantity(tr);document.getElementById('quantityBlock').classList.add('visible');document.getElementById('topicsBlock').classList.remove('visible');}
+  updateSummary();
+}
+
+function renderQuantity(tr){
+  document.getElementById('qtyLabel').textContent=`Выбери количество мастер-классов (от ${tr.min} до ${tr.max}):`;
+  const b=document.getElementById('qtyButtons');b.innerHTML='';
+  for(let i=tr.min;i<=tr.max;i++){const btn=document.createElement('button');btn.className='qty-btn';btn.textContent=i;btn.dataset.q=i;btn.onclick=()=>selectQuantity(i);b.appendChild(btn);}
+}
+
+function selectQuantity(q){
+  state.quantity=q;
+  document.querySelectorAll('.qty-btn').forEach(b=>b.classList.toggle('active',+b.dataset.q===q));
+  document.getElementById('maxCount').textContent=q;
+  document.getElementById('selectedCount').textContent=0;
+  document.getElementById('topicsBlock').classList.add('visible');
+  renderTopics();showSemester(1);updateSummary();
+}
+
+function renderTopics(){
+  const c=document.getElementById('topicsContainer');c.innerHTML='';
+  [1,2].forEach(sem=>{
+    for(const[mod,lessons]of Object.entries(topics[sem])){
+      const g=document.createElement('div');g.className='module-group';g.dataset.sem=sem;
+      if(sem!==state.currentSem)g.classList.add('hidden');
+      const t=document.createElement('div');t.className='module-title';t.textContent=`${sem} сем · ${mod}`;g.appendChild(t);
+      lessons.forEach(l=>{
+        const id=`${sem}-${mod}-${l}`;
+        const item=document.createElement('div');item.className='topic-item';
+        item.innerHTML=`<input type="checkbox" id="${id}" data-lesson="${l}" ${state.selected.includes(id)?'checked':''}><label for="${id}">${l}</label>`;
+        item.querySelector('input').onchange=e=>toggleTopic(id,e.target.checked);
+        g.appendChild(item);
+      });
+      c.appendChild(g);
+    }
+  });
+  updateTopicStates();
+}
+
+function showSemester(sem){
+  state.currentSem=sem;
+  document.querySelectorAll('.sem-tab').forEach((t,i)=>t.classList.toggle('active',i===sem-1));
+  document.querySelectorAll('.module-group').forEach(g=>g.classList.toggle('hidden',+g.dataset.sem!==sem));
+}
+
+function toggleTopic(id,checked){
+  if(checked&&!state.selected.includes(id)){
+    if(state.selected.length>=state.quantity){event.target.checked=false;const w=document.getElementById('warning');w.classList.add('visible');setTimeout(()=>w.classList.remove('visible'),3000);return;}
+    state.selected.push(id);
+  }else if(!checked)state.selected=state.selected.filter(x=>x!==id);
+  document.getElementById('selectedCount').textContent=state.selected.length;
+  updateTopicStates();updateSummary();
+}
+
+function updateTopicStates(){
+  const full=state.selected.length>=state.quantity;
+  document.querySelectorAll('.topic-item input:not(:checked)').forEach(cb=>cb.closest('.topic-item').classList.toggle('disabled',full));
+}
+
+function updateSummary(){
+  const t=state.tariff;
+  if(!t){['sumTariff','sumQty','sumDuration','sumGC','sumClub','sumConsult'].forEach(id=>document.getElementById(id).textContent='—');document.getElementById('sumTotal').textContent='0 ₽';document.getElementById('selectedTopicsBlock').style.display='none';return;}
+  const tr=tariffs[t];let total,qty;
+  if(tr.fixed){qty='10 консультаций';total=tr.price;}
+  else{qty=state.quantity?`${state.quantity} МК`:'—';total=(state.quantity||0)*tr.price;}
+  document.getElementById('sumTariff').textContent=tr.name;
+  document.getElementById('sumQty').textContent=qty;
+  document.getElementById('sumDuration').textContent=tr.duration;
+  document.getElementById('sumGC').textContent=tr.gc;
+  document.getElementById('sumClub').textContent=tr.club;
+  document.getElementById('sumConsult').textContent=tr.consult;
+  document.getElementById('sumTotal').textContent=total.toLocaleString('ru-RU')+' ₽';
+  const blk=document.getElementById('selectedTopicsBlock'),list=document.getElementById('selectedTopicsList');
+  if(state.selected.length){blk.style.display='block';list.innerHTML='';state.selected.forEach(id=>{const li=document.createElement('li');li.textContent=id.split('-').slice(2).join('-');list.appendChild(li);});}
+  else blk.style.display='none';
+}
+
+function toggleCompare(){document.getElementById('compareWrap').classList.toggle('visible');}
+
+function resetAll(){state={tariff:null,quantity:0,selected:[],currentSem:1};document.querySelectorAll('.tariff-card').forEach(c=>c.classList.remove('active'));document.getElementById('quantityBlock').classList.remove('visible');document.getElementById('topicsBlock').classList.remove('visible');updateSummary();window.scrollTo({top:0,behavior:'smooth'});}
+
+renderPresets();
+</script>
+</body>
+</html>
