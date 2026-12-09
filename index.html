@@ -230,11 +230,10 @@ function renderPresets(){
     const price=n<=5?n*8000:n<=10?n*6000:n*5000;
     const card=document.createElement('div');
     card.className='preset-card';
-    card.innerHTML=`<div class="preset-icon">${p.icon}</div><div class="preset-name">${p.name}</div><div class="preset-desc">${p.desc}</div><div class="preset-meta">${n} МК · тариф «${t}» · ${price.toLocaleString('ru-RU')} ₽</div>`;
+    card.innerHTML=`<div class="preset-icon">${p.icon}</div><div class="preset-name">${p.name}</div><div class="preset-desc">${p.desc}</div><div class="preset-meta">${n} МК · тариф «${t}» · ${price.toLocaleString('ru-RU')} руб.</div>`;
     card.onclick=()=>applyPreset(i);
     c.appendChild(card);
   });
-  console.log('Пресеты отрисованы:',presets.length);
 }
 
 function findLessonId(name){
@@ -362,148 +361,159 @@ function toggleCompare(){document.getElementById('compareWrap').classList.toggle
 
 function resetAll(){state={tariff:null,quantity:0,selected:[],currentSem:1};document.querySelectorAll('.tariff-card').forEach(c=>c.classList.remove('active'));document.getElementById('quantityBlock').classList.remove('visible');document.getElementById('topicsBlock').classList.remove('visible');updateSummary();window.scrollTo({top:0,behavior:'smooth'});}
 
-// ===== НОВАЯ ФУНКЦИЯ СКАЧИВАНИЯ ЧЕРЕЗ jsPDF НАПРЯМУЮ =====
-function downloadPDF(){
+/* ===== ЗАГРУЗКА КИРИЛЛИЧЕСКОГО ШРИФТА ДЛЯ PDF ===== */
+let fontCache=null;
+function bufToB64(buf){
+  const bytes=new Uint8Array(buf);
+  let binary='';
+  const chunk=0x8000;
+  for(let i=0;i<bytes.length;i+=chunk){
+    binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  }
+  return btoa(binary);
+}
+async function grabFont(urls){
+  for(const u of urls){
+    try{
+      const r=await fetch(u);
+      if(!r.ok)continue;
+      return await r.arrayBuffer();
+    }catch(e){}
+  }
+  throw new Error('не удалось загрузить шрифт');
+}
+async function loadFonts(){
+  if(fontCache)return fontCache;
+  const reg=await grabFont([
+    'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/ptsans/PT_Sans-Web-Regular.ttf',
+    'https://raw.githubusercontent.com/google/fonts/main/ofl/ptsans/PT_Sans-Web-Regular.ttf'
+  ]);
+  const bold=await grabFont([
+    'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/ptsans/PT_Sans-Web-Bold.ttf',
+    'https://raw.githubusercontent.com/google/fonts/main/ofl/ptsans/PT_Sans-Web-Bold.ttf'
+  ]);
+  fontCache={reg:bufToB64(reg),bold:bufToB64(bold)};
+  return fontCache;
+}
+// предзагрузка шрифта в фоне, чтобы кнопка работала мгновенно
+window.addEventListener('load',()=>{loadFonts().catch(()=>{});});
+
+/* ===== ГЕНЕРАЦИЯ PDF С НОРМАЛЬНОЙ КИРИЛЛИЦЕЙ ===== */
+async function downloadPDF(){
   if(!state.tariff){alert('Сначала выбери тариф');return;}
-  
   const btn=document.getElementById('downloadBtn');
   const oldText=btn.textContent;
-  btn.textContent='⏳ Формирую PDF...';
+  btn.textContent='⏳ Готовлю PDF...';
   btn.disabled=true;
+  try{
+    const fonts=await loadFonts();
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    doc.addFileToVFS('PTSans-Regular.ttf',fonts.reg);
+    doc.addFont('PTSans-Regular.ttf','PTSans','normal');
+    doc.addFileToVFS('PTSans-Bold.ttf',fonts.bold);
+    doc.addFont('PTSans-Bold.ttf','PTSans','bold');
+    const N=()=>doc.setFont('PTSans','normal');
+    const B=()=>doc.setFont('PTSans','bold');
 
-  const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
-  
-  const tariff=tariffs[state.tariff];
-  const qty=state.quantity||0;
-  const total=state.tariff==='top'?150000:qty*tariff.price;
-  const topicsList=state.selected.map(id=>getLessonName(id));
-  
-  // Настройки шрифта
-  doc.setFont('helvetica');
-  const pageW=doc.internal.pageSize.getWidth();
-  const margin=15;
-  const maxW=pageW-margin*2;
-  let y=20;
+    const tariff=tariffs[state.tariff];
+    const qty=state.quantity||0;
+    const total=state.tariff==='top'?150000:qty*tariff.price;
+    const topicsList=state.selected.map(id=>getLessonName(id));
 
-  // Заголовок
-  doc.setFontSize(22);
-  doc.setTextColor(0,180,80);
-  doc.text('СТИЛЕТИКА',margin,y);
-  y+=8;
-  doc.setFontSize(10);
-  doc.setTextColor(100,100,100);
-  doc.text('Школа веб-дизайна №1 в Казани',margin,y);
-  y+=12;
+    const pageW=doc.internal.pageSize.getWidth();
+    const margin=15;
+    const maxW=pageW-margin*2;
+    let y=20;
 
-  // Разделитель
-  doc.setDrawColor(0,180,80);
-  doc.setLineWidth(0.5);
-  doc.line(margin,y,pageW-margin,y);
-  y+=10;
-
-  // Подзаголовок
-  doc.setFontSize(16);
-  doc.setTextColor(0,0,0);
-  doc.text('Твой курс',margin,y);
-  y+=4;
-
-  // Дата
-  doc.setFontSize(9);
-  doc.setTextColor(120,120,120);
-  doc.text('Сформировано: '+new Date().toLocaleDateString('ru-RU')+' · daryarik.github.io',margin,y);
-  y+=10;
-
-  // Таблица параметров
-  doc.setFontSize(11);
-  doc.setTextColor(80,80,80);
-  const rows=[
-    ['Тариф:',tariff.name],
-    ['Количество МК:',state.tariff==='top'?'10 консультаций':qty+' МК'],
-    ['Срок прохождения:',tariff.duration],
-    ['Доступ к ГК:',tariff.gc],
-    ['Закрытый клуб:',tariff.club],
-    ['Консультации:',tariff.consult]
-  ];
-  
-  rows.forEach(([label,value])=>{
-    doc.setTextColor(80,80,80);
-    doc.text(label,margin,y);
-    doc.setTextColor(0,0,0);
-    doc.setFont('helvetica','bold');
-    const valText=doc.splitTextToSize(value,maxW/2);
-    doc.text(valText,pageW-margin,y,'right');
-    doc.setFont('helvetica','normal');
-    y+=7;
-  });
-
-  // Разделитель
-  y+=3;
-  doc.setDrawColor(0,180,80);
-  doc.line(margin,y,pageW-margin,y);
-  y+=10;
-
-  // Итоговая цена
-  doc.setFontSize(24);
-  doc.setTextColor(0,180,80);
-  doc.setFont('helvetica','bold');
-  doc.text(total.toLocaleString('ru-RU')+' ₽',pageW/2,y,{align:'center'});
-  doc.setFont('helvetica','normal');
-  y+=12;
-
-  // Разделитель
-  doc.setDrawColor(200,200,200);
-  doc.line(margin,y,pageW-margin,y);
-  y+=8;
-
-  // Список тем
-  if(topicsList.length>0){
-    doc.setFontSize(11);
-    doc.setTextColor(80,80,80);
-    doc.text('Выбранные темы:',margin,y);
+    // Шапка
+    B();doc.setFontSize(22);doc.setTextColor(0,150,70);
+    doc.text('СТИЛЕТИКА',margin,y);
+    y+=8;
+    N();doc.setFontSize(10);doc.setTextColor(110,110,110);
+    doc.text('Школа веб-дизайна №1 в Казани',margin,y);
     y+=6;
-    doc.setFontSize(10);
-    doc.setTextColor(0,0,0);
-    topicsList.forEach((t,i)=>{
-      // Проверка конца страницы
-      if(y>275){
-        doc.addPage();
-        y=20;
-      }
-      doc.setTextColor(0,180,80);
-      doc.text('•',margin,y);
-      doc.setTextColor(0,0,0);
-      const lines=doc.splitTextToSize(t,maxW-5);
-      doc.text(lines,margin+5,y);
-      y+=lines.length*5+2;
+    doc.setDrawColor(0,150,70);doc.setLineWidth(0.6);
+    doc.line(margin,y,pageW-margin,y);
+    y+=10;
+
+    // Заголовок блока
+    B();doc.setFontSize(16);doc.setTextColor(0,0,0);
+    doc.text('Твой курс',margin,y);
+    y+=6;
+    N();doc.setFontSize(9);doc.setTextColor(120,120,120);
+    doc.text('Сформировано: '+new Date().toLocaleDateString('ru-RU')+'  ·  daryarik.github.io',margin,y);
+    y+=9;
+
+    // Параметры
+    const rows=[
+      ['Тариф:',tariff.name],
+      ['Количество МК:',state.tariff==='top'?'10 консультаций':qty+' МК'],
+      ['Срок прохождения:',tariff.duration],
+      ['Доступ к ГК:',tariff.gc],
+      ['Закрытый клуб:',tariff.club],
+      ['Консультации:',tariff.consult]
+    ];
+    rows.forEach(([label,value])=>{
+      N();doc.setFontSize(11);doc.setTextColor(90,90,90);
+      doc.text(label,margin,y);
+      B();doc.setTextColor(0,0,0);
+      doc.text(String(value),pageW-margin,y,{align:'right'});
+      y+=7;
     });
-  }else{
-    doc.setFontSize(10);
-    doc.setTextColor(150,150,150);
-    doc.text('(темы не выбраны)',margin,y);
+
+    y+=3;
+    doc.setDrawColor(0,150,70);doc.setLineWidth(0.6);
+    doc.line(margin,y,pageW-margin,y);
+    y+=12;
+
+    // Цена
+    B();doc.setFontSize(24);doc.setTextColor(0,150,70);
+    doc.text(total.toLocaleString('ru-RU')+' руб.',pageW/2,y,{align:'center'});
+    y+=8;
+    doc.setDrawColor(200,200,200);doc.setLineWidth(0.3);
+    doc.line(margin,y,pageW-margin,y);
+    y+=8;
+
+    // Темы
+    if(topicsList.length>0){
+      N();doc.setFontSize(11);doc.setTextColor(90,90,90);
+      doc.text('Выбранные темы:',margin,y);
+      y+=6;
+      doc.setFontSize(10);
+      topicsList.forEach(t=>{
+        if(y>280){doc.addPage();y=20;}
+        doc.setTextColor(0,150,70);
+        doc.text('•',margin,y);
+        doc.setTextColor(0,0,0);
+        const lines=doc.splitTextToSize(t,maxW-6);
+        doc.text(lines,margin+5,y);
+        y+=lines.length*5+2;
+      });
+    }else{
+      N();doc.setFontSize(10);doc.setTextColor(150,150,150);
+      doc.text('(темы не выбраны)',margin,y);
+    }
+
+    // Футер
+    const pages=doc.internal.getNumberOfPages();
+    for(let i=1;i<=pages;i++){
+      doc.setPage(i);
+      N();doc.setFontSize(8);doc.setTextColor(150,150,150);
+      doc.text('daryarik.github.io  ·  стр. '+i+' из '+pages,margin,290);
+    }
+
+    const fileName=`Stiletika_${tariff.name}_${state.tariff==='top'?'TOP':qty+'MK'}.pdf`;
+    doc.save(fileName);
+  }catch(err){
+    alert('Ошибка при создании PDF: '+err.message+'. Проверьте интернет и попробуйте ещё раз.');
+  }finally{
+    btn.textContent=oldText;
+    btn.disabled=false;
   }
-
-  // Футер на последней странице
-  const pageCount=doc.internal.getNumberOfPages();
-  for(let i=1;i<=pageCount;i++){
-    doc.setPage(i);
-    doc.setFontSize(8);
-    doc.setTextColor(150,150,150);
-    doc.text('daryarik.github.io  ·  Страница '+i+' из '+pageCount,margin,287);
-  }
-
-  // Сохранение
-  const fileName=`Стилетика_${tariff.name}_${state.tariff==='top'?'ТОП':qty+'МК'}.pdf`;
-  doc.save(fileName);
-
-  btn.textContent=oldText;
-  btn.disabled=false;
 }
 
-window.addEventListener('DOMContentLoaded',()=>{
-  console.log('Страница загружена, отрисовываю пресеты...');
-  renderPresets();
-});
+window.addEventListener('DOMContentLoaded',()=>{renderPresets();});
 </script>
 </body>
 </html>
