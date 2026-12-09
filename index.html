@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Стилетика — Конструктор курса</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Inter',sans-serif;background:#0d0d0d;color:#fff;line-height:1.6;padding:20px}
 .container{max-width:1200px;margin:0 auto}
-header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px}
-header h1{font-size:36px;font-weight:800;color:#00E676;letter-spacing:-1px}
+header{text-align:center;padding:30px 20px;border-bottom:1px solid #222;margin-bottom:30px;display:flex;align-items:center;justify-content:center;gap:20px}
+.logo-wrap{display:flex;align-items:center;gap:16px}
+.logo-icon{width:60px;height:60px;flex-shrink:0}
+.logo-text{font-size:32px;font-weight:800;color:#00E676;letter-spacing:-1px;text-align:left}
+.logo-sub{font-size:13px;color:#aaa;margin-top:2px;font-weight:400}
 header p{color:#aaa;font-size:16px;margin-top:8px}
 h2.sec{font-size:24px;font-weight:700;margin-bottom:20px}
 h2.sec span{color:#00E676}
@@ -66,6 +70,7 @@ h2.sec span{color:#00E676}
 .warning.visible{display:block}
 .summary{background:linear-gradient(135deg,#1a1a1a 0%,#0d2818 100%);border:2px solid #00E676;border-radius:16px;padding:28px;margin-bottom:28px}
 .summary h2{font-size:22px;margin-bottom:18px;color:#00E676}
+.pdf-meta{font-size:12px;color:#aaa;margin-bottom:10px}
 .summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #2a2a2a;font-size:15px;gap:10px}
 .summary-row:last-child{border-bottom:none}
 .summary-row .label{color:#aaa;flex-shrink:0}
@@ -81,6 +86,7 @@ h2.sec span{color:#00E676}
 .reset-btn:hover,.print-btn:hover{border-color:#00E676;background:#1a1a1a}
 .print-btn{background:#00E676;color:#000;border-color:#00E676}
 .print-btn:hover{background:#00ff88}
+.print-btn:disabled{opacity:.6;cursor:not-allowed}
 @media print{
   body{background:#fff;color:#000;padding:0}
   .tariffs,.quantity-block,.topics-block,.actions,.compare-btn,.compare-table-wrap,.presets,header p{display:none!important}
@@ -91,14 +97,22 @@ h2.sec span{color:#00E676}
   .selected-topics li{color:#000}
   .selected-topics li::before{color:#000}
 }
-@media(max-width:768px){header h1{font-size:26px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
+@media(max-width:768px){.logo-text{font-size:24px}.logo-icon{width:48px;height:48px}.tariffs{grid-template-columns:1fr}.summary-total{font-size:28px}}
 </style>
 </head>
 <body>
 <div class="container">
   <header>
-    <h1>СТИЛЕТИКА</h1>
-    <p>Собери свой курс по ИИ — выбери формат и темы</p>
+    <div class="logo-wrap">
+      <svg class="logo-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="#00E676" stroke-width="4"/>
+        <text x="50" y="68" font-family="Inter, sans-serif" font-size="52" font-weight="800" fill="#00E676" text-anchor="middle">С</text>
+      </svg>
+      <div>
+        <div class="logo-text">СТИЛЕТИКА</div>
+        <div class="logo-sub">Школа веб-дизайна №1 в Казани</div>
+      </div>
+    </div>
   </header>
 
   <h2 class="sec">1. Выбери <span>формат</span></h2>
@@ -167,24 +181,27 @@ h2.sec span{color:#00E676}
     <div id="topicsContainer"></div>
   </div>
 
-  <div class="summary" id="summary">
-    <h2>Твой курс</h2>
-    <div class="summary-row"><span class="label">Тариф:</span><span class="value" id="sumTariff">—</span></div>
-    <div class="summary-row"><span class="label">Количество МК:</span><span class="value" id="sumQty">—</span></div>
-    <div class="summary-row"><span class="label">Срок прохождения:</span><span class="value" id="sumDuration">—</span></div>
-    <div class="summary-row"><span class="label">Доступ к ГК:</span><span class="value" id="sumGC">—</span></div>
-    <div class="summary-row"><span class="label">Закрытый клуб:</span><span class="value" id="sumClub">—</span></div>
-    <div class="summary-row"><span class="label">Консультации:</span><span class="value" id="sumConsult">—</span></div>
-    <div class="summary-total" id="sumTotal">0 ₽</div>
-    <div class="selected-topics" id="selectedTopicsBlock" style="display:none">
-      <h3>Выбранные темы:</h3>
-      <ul id="selectedTopicsList"></ul>
+  <div id="pdf-content">
+    <div class="summary" id="summary">
+      <h2>Твой курс</h2>
+      <div class="pdf-meta">Сформировано: <span id="pdf-date">—</span> · Стилетика · daryarik.github.io</div>
+      <div class="summary-row"><span class="label">Тариф:</span><span class="value" id="sumTariff">—</span></div>
+      <div class="summary-row"><span class="label">Количество МК:</span><span class="value" id="sumQty">—</span></div>
+      <div class="summary-row"><span class="label">Срок прохождения:</span><span class="value" id="sumDuration">—</span></div>
+      <div class="summary-row"><span class="label">Доступ к ГК:</span><span class="value" id="sumGC">—</span></div>
+      <div class="summary-row"><span class="label">Закрытый клуб:</span><span class="value" id="sumClub">—</span></div>
+      <div class="summary-row"><span class="label">Консультации:</span><span class="value" id="sumConsult">—</span></div>
+      <div class="summary-total" id="sumTotal">0 ₽</div>
+      <div class="selected-topics" id="selectedTopicsBlock" style="display:none">
+        <h3>Выбранные темы:</h3>
+        <ul id="selectedTopicsList"></ul>
+      </div>
     </div>
   </div>
 
   <div class="actions">
     <button class="reset-btn" onclick="resetAll()">↺ Начать заново</button>
-    <button class="print-btn" onclick="window.print()">📄 Скачать PDF</button>
+    <button class="print-btn" id="downloadBtn" onclick="downloadPDF()">📄 Скачать PDF</button>
   </div>
 </div>
 
@@ -342,6 +359,7 @@ function updateTopicStates(){
 
 function updateSummary(){
   const t=state.tariff;
+  document.getElementById('pdf-date').textContent=new Date().toLocaleDateString('ru-RU');
   if(!t){['sumTariff','sumQty','sumDuration','sumGC','sumClub','sumConsult'].forEach(id=>document.getElementById(id).textContent='—');document.getElementById('sumTotal').textContent='0 ₽';document.getElementById('selectedTopicsBlock').style.display='none';return;}
   const tr=tariffs[t];let total,qty;
   if(tr.fixed){qty='10 консультаций';total=tr.price;}
@@ -368,7 +386,26 @@ function toggleCompare(){document.getElementById('compareWrap').classList.toggle
 
 function resetAll(){state={tariff:null,quantity:0,selected:[],currentSem:1};document.querySelectorAll('.tariff-card').forEach(c=>c.classList.remove('active'));document.getElementById('quantityBlock').classList.remove('visible');document.getElementById('topicsBlock').classList.remove('visible');updateSummary();window.scrollTo({top:0,behavior:'smooth'});}
 
-renderPresets();
-</script>
-</body>
-</html>
+function downloadPDF(){
+  const el=document.getElementById('pdf-content');
+  if(!el){alert('Ошибка: блок не найден');return;}
+  const tariff=state.tariff?tariffs[state.tariff].name:'custom';
+  const qty=state.quantity||0;
+  const fileName=`Стилетика_${tariff}_${qty}МК.pdf`;
+  const opt={
+    margin:[10,10,10,10],
+    filename:fileName,
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:'#0d0d0d'},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['avoid-all','css','legacy']}
+  };
+  const btn=document.getElementById('downloadBtn');
+  const oldText=btn.textContent;
+  btn.textContent='⏳ Формирую PDF...';
+  btn.disabled=true;
+  html2pdf().set(opt).from(el).save().then(()=>{
+    btn.textContent=oldText;
+    btn.disabled=false;
+  }).catch(err=>{
+    alert('Ошибка при создании PDF: '+err.message
