@@ -90,7 +90,7 @@ h2.sec span{color:#00E676}
 <div class="container">
   <header>
     <h1>СТИЛЕТИКА</h1>
-    <p>Собери свой курс по ИИ — выбери формат и темы</p>
+    <p>Школа цифровых профессий · собери свой курс по ИИ</p>
   </header>
 
   <h2 class="sec">1. Выбери <span>формат</span></h2>
@@ -342,8 +342,8 @@ function updateSummary(){
 function toggleCompare(){document.getElementById('compareWrap').classList.toggle('visible');}
 function resetAll(){state={tariff:null,quantity:0,selected:[],currentSem:1};document.querySelectorAll('.tariff-card').forEach(c=>c.classList.remove('active'));document.getElementById('quantityBlock').classList.remove('visible');document.getElementById('topicsBlock').classList.remove('visible');updateSummary();window.scrollTo({top:0,behavior:'smooth'});}
 
-/* ===== PDF ЧЕРЕЗ CANVAS: браузер сам рисует кириллицу, затем картинка -> PDF ===== */
-const PW=1240, PH=1754, MG=90;           // A4 @150dpi, поля
+/* ===== PDF ЧЕРЕЗ CANVAS: браузер рисует кириллицу, картинка -> PDF ===== */
+const PW=1240, PH=1754, MG=90;
 const GREEN='#009e4f', BLACK='#111111', GRAY='#666666', LGRAY='#999999';
 let pages=[], ctx=null, cy=0;
 
@@ -381,14 +381,12 @@ async function downloadPDF(){
     const total=state.tariff==='top'?150000:qty*tr.price;
     const list=state.selected.map(id=>getLessonName(id));
 
-    // шапка
     setFont(64,'800',GREEN);ctx.textAlign='left';ctx.fillText('СТИЛЕТИКА',MG,cy+50);cy+=78;
-    setFont(26,'normal',GRAY);ctx.fillText('Школа веб-дизайна №1 в Казани',MG,cy);cy+=34;
+    setFont(26,'normal',GRAY);ctx.fillText('Школа цифровых профессий',MG,cy);cy+=34;
     line(MG,cy,PW-MG,cy,GREEN,3);cy+=56;
     setFont(44,'700',BLACK);ctx.fillText('Твой курс',MG,cy);cy+=40;
     setFont(22,'normal',LGRAY);ctx.fillText('Сформировано: '+new Date().toLocaleDateString('ru-RU')+'  ·  daryarik.github.io',MG,cy);cy+=52;
 
-    // параметры
     const rows=[
       ['Тариф:',tr.name],
       ['Количество МК:',state.tariff==='top'?'10 консультаций':qty+' МК'],
@@ -405,14 +403,12 @@ async function downloadPDF(){
     });
     cy+=16;line(MG,cy,PW-MG,cy,GREEN,3);cy+=64;
 
-    // цена
     ensure(80);
     setFont(64,'800',GREEN);ctx.textAlign='center';
     ctx.fillText(total.toLocaleString('ru-RU')+' руб.',PW/2,cy);
     ctx.textAlign='left';cy+=40;
     line(MG,cy,PW-MG,cy,'#cccccc',2);cy+=52;
 
-    // темы
     if(list.length){
       ensure(40);setFont(26,'normal',GRAY);ctx.fillText('Выбранные темы:',MG,cy);cy+=42;
       list.forEach(t=>{
@@ -427,14 +423,12 @@ async function downloadPDF(){
       ensure(30);setFont(22,'normal',LGRAY);ctx.fillText('(темы не выбраны)',MG,cy);cy+=30;
     }
 
-    // футер на каждой странице
     pages.forEach((cv,i)=>{
       const c2=cv.getContext('2d');
       c2.font='normal 18px Inter, Arial, sans-serif';c2.fillStyle=LGRAY;c2.textAlign='left';c2.textBaseline='alphabetic';
-      c2.fillText('daryarik.github.io  ·  стр. '+(i+1)+' из '+pages.length,MG,PH-40);
+      c2.fillText('Стилетика · школа цифровых профессий  ·  стр. '+(i+1)+' из '+pages.length,MG,PH-40);
     });
 
-    // сборка PDF
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
     pages.forEach((cv,i)=>{
